@@ -155,3 +155,17 @@ function getManifestTestFiles(): array
         ->map(fn (int $number) => test()->getStubDirectory()."/file{$number}.txt")
         ->toArray();
 }
+
+it('rejects a file path containing a newline so it cannot inject another path', function () {
+    expect(fn () => $this->manifest->addFiles("/tmp/report.txt\n/etc/passwd"))
+        ->toThrow(InvalidArgumentException::class);
+
+    expect($this->manifest->count())->toBe(0);
+});
+
+it('rejects a file path containing a carriage return', function () {
+    expect(fn () => $this->manifest->addFiles("/tmp/report.txt\r/etc/passwd"))
+        ->toThrow(InvalidArgumentException::class);
+
+    expect($this->manifest->count())->toBe(0);
+});

@@ -4,6 +4,7 @@ namespace Spatie\Backup\Tasks\Backup;
 
 use Countable;
 use Generator;
+use InvalidArgumentException;
 use RuntimeException;
 use SplFileObject;
 
@@ -39,6 +40,10 @@ class Manifest implements Countable
             foreach ($filePaths as $filePath) {
                 if (empty($filePath)) {
                     continue;
+                }
+
+                if (str_contains($filePath, "\n") || str_contains($filePath, "\r")) {
+                    throw new InvalidArgumentException('File paths containing newline characters cannot be added to the backup manifest.');
                 }
 
                 if ($handle === null) {
