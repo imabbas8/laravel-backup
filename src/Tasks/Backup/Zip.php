@@ -3,6 +3,7 @@
 namespace Spatie\Backup\Tasks\Backup;
 
 use Spatie\Backup\Config\Config;
+use Spatie\Backup\Enums\Encryption;
 use Spatie\Backup\Exceptions\BackupFailed;
 use Spatie\Backup\Helpers\Format;
 use ZipArchive;
@@ -22,8 +23,13 @@ class Zip
         $this->zipFile = new ZipArchive;
         $this->config = app(Config::class);
 
-        if ($this->config->backup->password !== null) {
-            $this->encryptionAlgorithm = $this->config->backup->encryption->algorithm();
+        if ($this->config->backup->password !== null
+            && $this->config->backup->encryption !== Encryption::None) {
+            try {
+                $this->encryptionAlgorithm = $this->config->backup->encryption->algorithmOrFail();
+            } catch (\RuntimeException $exception) {
+                throw BackupFailed::from($exception);
+            }
         }
 
         $this->open();
